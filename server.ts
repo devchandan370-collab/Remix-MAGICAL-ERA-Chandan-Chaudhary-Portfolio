@@ -1,19 +1,34 @@
 import 'dotenv/config';
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { sanitizeSingleLine, validateContactInquiry } from './src/utils/portfolioLogic.ts';
+import { SecurityDatabase } from './server/security/database.ts';
+import { SecurityMonitor } from './server/security/monitor.ts';
+import {
+  blockDangerousStaticAssetsMiddleware,
+  securityHeadersMiddleware,
+  strictApiOriginAndCsrfMiddleware,
+} from './server/security/headers.ts';
+import { createSecurityRouter } from './server/security/routes.ts';
+import {
+  detectSuspiciousPayload,
+  validateSafeExternalFetchUrl,
+  validateTopic,
+} from './server/security/validators.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Kept strictly server-side so owner email never appears in the website UI or client bundle
-const RECIPIENT_EMAIL = process.env.INQUIRY_RECIPIENT_EMAIL?.trim() || 'devchandan370@gmail.com';
+const RECIPIENT_EMAIL = process.env.INQUIRY_RECIPIENT_EMAIL?.trim() || '';
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+const PINNED_RESEND_HOSTS = new Set(['api.resend.com']);
+const PINNED_RELAY_HOSTS = new Set(['formsubmit.co']);
 
 // Lightweight in-memory rate limiter per IP (15 requests per 15 minutes)
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -53,7 +68,7 @@ async function deliverViaSmtp(payload: {
 }): Promise<boolean> {
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS?.trim();
-  if (!user || !pass) return false;
+  if (!user || !pass || !RECIPIENT_EMAIL) return false;
 
   const port = Number(process.env.SMTP_PORT) || 465;
   const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
@@ -106,9 +121,14 @@ async function deliverViaResend(payload: {
   message: string;
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) return false;
+  if (!apiKey || !RECIPIENT_EMAIL) return false;
 
-  const response = await fetch('https://api.resend.com/emails', {
+  const targetUrl = validateSafeExternalFetchUrl(
+    'https://api.resend.com/emails',
+    PINNED_RESEND_HOSTS,
+  );
+
+  const response = await fetch(targetUrl, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -121,6 +141,7 @@ async function deliverViaResend(payload: {
       text: `Name: ${payload.name}\nContact: ${payload.contact}\nTopic: ${payload.topic}\n\n${payload.message}`,
     }),
     signal: AbortSignal.timeout(8000),
+    redirect: 'error',
   });
 
   return response.ok;
@@ -132,10 +153,17 @@ async function deliverViaRelay(payload: {
   topic: string;
   message: string;
 }): Promise<{ ok: boolean; activationNeeded: boolean }> {
-  const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(RECIPIENT_EMAIL)}`;
+  if (process.env.ENABLE_EXTERNAL_FORM_RELAY !== 'true' || !RECIPIENT_EMAIL) {
+    return { ok: false, activationNeeded: false };
+  }
+
+  const targetUrl = validateSafeExternalFetchUrl(
+    `https://formsubmit.co/ajax/${encodeURIComponent(RECIPIENT_EMAIL)}`,
+    PINNED_RELAY_HOSTS,
+  );
   const referer = process.env.APP_URL?.trim() || 'https://magicalera.dev';
 
-  const response = await fetch(endpoint, {
+  const response = await fetch(targetUrl, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
@@ -154,6 +182,7 @@ async function deliverViaRelay(payload: {
       _captcha: 'false',
     }),
     signal: AbortSignal.timeout(8000),
+    redirect: 'error',
   });
 
   if (!response.ok) {
@@ -173,13 +202,50 @@ async function deliverViaRelay(payload: {
 }
 
 async function createServer() {
+  const securityDb = new SecurityDatabase();
+  const monitor = new SecurityMonitor(securityDb);
+
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+
+  app.use(securityHeadersMiddleware(IS_PRODUCTION));
+  app.use(blockDangerousStaticAssetsMiddleware(monitor));
+
+  // Larger JSON body limit scoped strictly to authenticated admin file upload endpoint
+  app.use('/api/admin/assets/upload', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '32kb' }));
+
+  // Handle malformed JSON safely without leaking Express stack traces
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof SyntaxError && 'body' in err) {
+      res.status(400).json({ ok: false, error: 'Malformed JSON request body.' });
+      return;
+    }
+    if (
+      err &&
+      typeof err === 'object' &&
+      'type' in err &&
+      (err as { type?: string }).type === 'entity.too.large'
+    ) {
+      res.status(413).json({ ok: false, error: 'Request payload exceeds size limit.' });
+      return;
+    }
+    next(err);
+  });
+
+  app.use('/api', strictApiOriginAndCsrfMiddleware(monitor, IS_PRODUCTION));
+  app.use('/api', createSecurityRouter({ db: securityDb, monitor }));
 
   app.post('/api/inquiry', async (req: Request, res: Response) => {
     const clientIp = req.ip || 'unknown';
     if (isRateLimited(clientIp)) {
+      monitor.recordEvent({
+        eventType: 'INQUIRY_RATE_LIMITED',
+        severity: 'medium',
+        ip: clientIp,
+        detail: {},
+      });
       res.status(429).json({
         ok: false,
         error: 'Too many inquiries sent recently. Please wait a few minutes and try again.',
@@ -195,9 +261,21 @@ async function createServer() {
     const rawInput = {
       name: typeof body.name === 'string' ? body.name : '',
       contact: typeof body.contact === 'string' ? body.contact : '',
-      topic: typeof body.topic === 'string' ? body.topic : 'Web Development',
+      topic: validateTopic(body.topic),
       message: typeof body.message === 'string' ? body.message : '',
     };
+
+    const probe = detectSuspiciousPayload(
+      `${rawInput.name} ${rawInput.contact} ${rawInput.message}`,
+    );
+    if (probe) {
+      monitor.recordEvent({
+        eventType: 'SUSPICIOUS_INPUT_PROBE',
+        severity: 'high',
+        ip: clientIp,
+        detail: { probe, endpoint: '/api/inquiry' },
+      });
+    }
 
     const validation = validateContactInquiry(rawInput);
     if (!validation.valid) {
@@ -208,8 +286,11 @@ async function createServer() {
     const cleanPayload = {
       name: sanitizeSingleLine(rawInput.name, 120),
       contact: sanitizeSingleLine(rawInput.contact, 160),
-      topic: sanitizeSingleLine(rawInput.topic || 'Web Development', 100) || 'Web Development',
-      message: rawInput.message.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 2000),
+      topic: rawInput.topic,
+      message: rawInput.message
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .trim()
+        .slice(0, 2000),
     };
 
     try {
@@ -271,7 +352,7 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { dotfiles: 'deny', index: 'index.html' }));
     app.get('*', (_req: Request, res: Response) => {
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {

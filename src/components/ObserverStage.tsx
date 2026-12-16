@@ -79,16 +79,16 @@ export const ObserverStage: React.FC = () => {
 
         ctx.clearRect(0, 0, w, h);
 
-        // Subtle radial observer beam following pointer
+        // Radial observer beam blending cerulean blue and neon rose
         const beam = ctx.createRadialGradient(lx, ly, 8, lx, ly, Math.max(w, h) * 0.45);
-        beam.addColorStop(0, 'rgba(237, 237, 237, 0.22)');
-        beam.addColorStop(0.45, 'rgba(237, 237, 237, 0.06)');
+        beam.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+        beam.addColorStop(0.45, 'rgba(255, 46, 126, 0.11)');
         beam.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = beam;
         ctx.fillRect(0, 0, w, h);
 
         // Eye / iris reticle around pointer
-        ctx.strokeStyle = 'rgba(237, 237, 237, 0.16)';
+        ctx.strokeStyle = 'rgba(255, 77, 148, 0.34)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.ellipse(lx, ly, 92, 52, 0, 0, Math.PI * 2);
@@ -120,7 +120,11 @@ export const ObserverStage: React.FC = () => {
             return [cx + x1 * scale, cy + y2 * scale] as [number, number];
           });
 
-          ctx.strokeStyle = `rgba(237, 237, 237, ${(0.14 + proximity * 0.68).toFixed(3)})`;
+          const cubeColor =
+            idx % 2 === 0
+              ? `rgba(56, 189, 248, ${(0.22 + proximity * 0.68).toFixed(3)})`
+              : `rgba(255, 77, 148, ${(0.22 + proximity * 0.68).toFixed(3)})`;
+          ctx.strokeStyle = cubeColor;
           ctx.lineWidth = proximity > 0.55 ? 1.5 : 1;
           ctx.beginPath();
           CUBE_EDGES.forEach(([a, b]) => {
@@ -153,14 +157,14 @@ export const ObserverStage: React.FC = () => {
     <section
       ref={sectionRef}
       aria-label="Design and code philosophy"
-      className="border-b border-[#EDEDED]/14 bg-black py-20 sm:py-28"
+      className="border-b border-[#FF4D94]/18 bg-cerulean-rose-dark py-20 sm:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
           {/* Left: Interactive Cursor-Light & Cubes Stage */}
           <div
             onPointerMove={handlePointerMove}
-            className="lg:col-span-7 relative overflow-hidden rounded-2xl border border-[#EDEDED]/14 bg-[#050505] min-h-[320px] sm:min-h-[400px]"
+            className="lg:col-span-7 relative overflow-hidden rounded-2xl border border-[#38BDF8]/25 bg-[#040710] min-h-[320px] sm:min-h-[400px]"
           >
             <canvas
               ref={canvasRef}
@@ -168,23 +172,25 @@ export const ObserverStage: React.FC = () => {
               className="h-full w-full min-h-[320px] sm:min-h-[400px] block"
               aria-label="Interactive light beam revealing wireframe cubes"
             />
-            <div className="pointer-events-none absolute top-5 left-5 right-5 flex items-center justify-between font-mono-tabular text-[11px] tracking-[0.14em] uppercase text-[#8A8A8A]">
+            <div className="pointer-events-none absolute top-5 left-5 right-5 flex items-center justify-between font-mono-tabular text-[11px] tracking-[0.14em] uppercase text-[#38BDF8]">
               <span>OBSERVER · LIGHT &amp; FORM</span>
-              <span>MOVE CURSOR TO ILLUMINATE</span>
+              <span className="text-[#FF4D94]">MOVE CURSOR TO ILLUMINATE</span>
             </div>
           </div>
 
           {/* Right: Philosophy Quote */}
           <div className="lg:col-span-5 flex flex-col justify-center">
             <div>
-              <p className="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[#8A8A8A]">
+              <p className="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[#FF4D94]">
                 Design &amp; Code Philosophy
               </p>
               <blockquote
                 data-testid="active-quote"
-                className="mt-5 font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.12] text-[#EDEDED] text-balance"
+                className="mt-5 font-display italic text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.12] text-[#EDEDED] text-balance"
               >
-                “{INSPIRING_QUOTES[activeQuote]}”
+                <span className="text-[#38BDF8]">“</span>
+                {INSPIRING_QUOTES[activeQuote]}
+                <span className="text-[#FF4D94]">”</span>
               </blockquote>
             </div>
           </div>

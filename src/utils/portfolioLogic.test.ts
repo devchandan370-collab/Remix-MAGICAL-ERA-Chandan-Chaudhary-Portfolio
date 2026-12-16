@@ -6,11 +6,13 @@ import {
   computeScrollProgress,
   shouldAutostartIntro,
   sanitizeSingleLine,
+  safeExternalUrl,
   formatEditorialIndex,
   validateContactInquiry,
 } from './portfolioLogic';
 import {
   ABOUT_INTRODUCTION,
+  FEATURED_EXTERNAL_WEBSITES,
   INSPIRING_QUOTES,
   OWNER_PROFILE,
   VISION_STATEMENTS,
@@ -87,6 +89,14 @@ test('OWNER_PROFILE preserves user statements and single final personal portrait
   assert.equal(INSPIRING_QUOTES.length, 3);
   assert.equal(VISION_STATEMENTS.length, 6);
   assert.ok(OWNER_PROFILE.finalPersonalPortrait.length > 0);
+  assert.equal(OWNER_PROFILE.githubUrl, 'https://github.com/devchandan370-collab?tab=repositories');
+  assert.equal(FEATURED_EXTERNAL_WEBSITES.length, 3);
+  assert.equal(FEATURED_EXTERNAL_WEBSITES[0].href, 'https://magical-era-company.ai.studio');
+  assert.equal(FEATURED_EXTERNAL_WEBSITES[1].href, 'https://kori-six-flavour-universes.ai.studio');
+  assert.equal(
+    FEATURED_EXTERNAL_WEBSITES[2].href,
+    'https://ai.studio/apps/ac72b636-ca06-491c-9b4d-33e07a5cbc45',
+  );
 });
 
 test('sanitizeSingleLine strips newlines and caps length', () => {
@@ -110,4 +120,11 @@ test('samplePointsFromAlphaMask produces valid 3D particle buffers with edge poi
   assert.equal(sample.sizes.length, 200);
   assert.equal(sample.edges.length, 200);
   assert.ok(sample.edges[0] > 0.9);
+});
+
+test('safeExternalUrl blocks dangerous schemes and permits https and tel links', () => {
+  assert.equal(safeExternalUrl('https://github.com/devchandan370-collab?tab=repositories'), 'https://github.com/devchandan370-collab?tab=repositories');
+  assert.equal(safeExternalUrl('tel:+919398311749'), 'tel:+919398311749');
+  assert.equal(safeExternalUrl('javascript:alert(1)'), '#');
+  assert.equal(safeExternalUrl('data:text/html,<script>alert(1)</script>'), '#');
 });

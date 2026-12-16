@@ -802,7 +802,7 @@ export const BlackHoleHero: React.FC<BlackHoleHeroProps> = ({ scrollProgress }) 
       {/* Bottom-left Stacked Editorial Hero Statement */}
       <div className="relative z-10 mx-auto w-full max-w-[1360px] px-4 sm:px-8">
         <div className="max-w-2xl">
-          <p className="font-mono-tabular text-xs sm:text-sm tracking-[0.16em] uppercase text-[#9AA8C7] animate-editorial-rise">
+          <p className="font-mono-tabular text-xs sm:text-sm tracking-[0.16em] uppercase text-[#38BDF8] animate-editorial-rise">
             {OWNER_PROFILE.ownerName} — {OWNER_PROFILE.roleTitle}
           </p>
 
@@ -810,8 +810,8 @@ export const BlackHoleHero: React.FC<BlackHoleHeroProps> = ({ scrollProgress }) 
             className="mt-4 font-display text-5xl sm:text-7xl lg:text-[82px] font-bold tracking-[-0.03em] leading-[0.98] text-[#EDEDED] text-balance animate-editorial-rise"
             style={{ animationDelay: '90ms' }}
           >
-            <span className="block">You imagine it</span>
-            <span className="block text-[#9AA8C7]">we build it</span>
+            <span className="block text-[#EDEDED]">You imagine it</span>
+            <span className="block text-cerulean-rose">we build it</span>
           </h1>
 
           <p

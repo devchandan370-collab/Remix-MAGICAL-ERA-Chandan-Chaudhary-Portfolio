@@ -160,7 +160,7 @@ export const WhiteHolePaperSection: React.FC = () => {
             <p className="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[#5A5853]">
               From an idea to a real project
             </p>
-            <h2 className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-[-0.03em] leading-[1.03] text-[#0B0B0B] text-balance">
+            <h2 className="mt-4 font-display italic text-4xl sm:text-6xl font-bold tracking-[-0.03em] leading-[1.03] text-[#0B0B0B] text-balance">
               {LEARNING_JOURNEY.closingHeadline}
             </h2>
             <p className="mt-4 font-display text-xl sm:text-2xl font-medium text-[#3A3935]">

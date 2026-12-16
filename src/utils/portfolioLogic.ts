@@ -38,6 +38,18 @@ export function sanitizeSingleLine(value: string, maxLength = 160): string {
   return value.replace(/[\r\n\t\u0000-\u001F\u007F]+/g, ' ').trim().slice(0, maxLength);
 }
 
+export function safeExternalUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'tel:') {
+      return rawUrl;
+    }
+    return '#';
+  } catch {
+    return '#';
+  }
+}
+
 export function formatEditorialIndex(index: number, total?: number): string {
   const padded = String(Math.max(1, index + 1)).padStart(2, '0');
   if (typeof total === 'number' && total > 0) {

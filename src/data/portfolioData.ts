@@ -50,12 +50,45 @@ export const OWNER_PROFILE = {
   phoneDisplay: '9398311749',
   phoneHref: 'tel:+919398311749',
   instagramUrl: 'https://www.instagram.com/ch.607953?avpt=MWR6cnRtMHVibjkzeg==',
+  githubUrl: 'https://github.com/devchandan370-collab?tab=repositories',
   heroHeadline: 'YOU IMAGINE IT WE BUILD IT',
   heroSupporting: 'Turning your creative ideas into beautiful digital experiences.',
   // Only ONE personal image shown at the very end of the website
   finalPersonalPortrait: '/assets/aistudio/CHANDAN_AI_IMAGE_2_1508ca69.jpeg',
   footerCopy: '© 2026 MAGICAL ERA · CHANDAN CHAUDHARY. ALL RIGHTS RESERVED.',
 };
+
+export interface ExternalWebsiteLink {
+  id: string;
+  index: string;
+  title: string;
+  displayUrl: string;
+  href: string;
+}
+
+export const FEATURED_EXTERNAL_WEBSITES: ExternalWebsiteLink[] = [
+  {
+    id: 'site-magical-era',
+    index: '01',
+    title: 'Magical Era Company',
+    displayUrl: 'magical-era-company.ai.studio',
+    href: 'https://magical-era-company.ai.studio',
+  },
+  {
+    id: 'site-kori',
+    index: '02',
+    title: 'Kori Six Flavour Universes',
+    displayUrl: 'kori-six-flavour-universes.ai.studio',
+    href: 'https://kori-six-flavour-universes.ai.studio',
+  },
+  {
+    id: 'site-ai-studio',
+    index: '03',
+    title: 'AI Studio Interactive Build',
+    displayUrl: 'ai.studio/apps/ac72b636-ca06-491c-9b4d-33e07a5cbc45',
+    href: 'https://ai.studio/apps/ac72b636-ca06-491c-9b4d-33e07a5cbc45',
+  },
+];
 
 export const ABOUT_INTRODUCTION =
   "I’m Chandan Chaudhary, a web and app developer and designer based in Hyderabad, India. I enjoy turning ideas into thoughtful digital experiences—bringing design and technology together to create websites and apps that look polished, work smoothly, and feel easy to use. My skills span web design and development, and I also enjoy exploring the creative side of the process through digital art and visual design. From shaping a website’s layout and choosing the right details to building the experience behind the screen, I care about making each project clear, useful, and memorable. I’m always learning, experimenting with new ideas, and finding better ways to solve problems through design and code. My goal is to help people and businesses express who they are online with confidence, through digital work that feels personal, purposeful, and built with care.";

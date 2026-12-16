@@ -83,20 +83,20 @@ export const WorkShowcase: React.FC = () => {
     <section
       id="work"
       aria-label="Selected work and digital architectures"
-      className="scroll-mt-16 border-b border-[#EDEDED]/14 bg-black pt-24 pb-20 sm:pt-28 sm:pb-28"
+      className="scroll-mt-16 border-b border-[#FF4D94]/18 bg-cerulean-rose-dark pt-24 pb-20 sm:pt-28 sm:pb-28"
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
         {/* Header + Filter Controls */}
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between pb-10 border-b border-[#EDEDED]/14">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between pb-10 border-b border-[#38BDF8]/18">
           <div>
-            <div className="flex items-center gap-4 font-mono-tabular text-xs tracking-[0.16em] uppercase text-[#8A8A8A]">
+            <div className="flex items-center gap-4 font-mono-tabular text-xs tracking-[0.16em] uppercase text-[#38BDF8]">
               <span>Work · Capabilities</span>
-              <span aria-hidden="true">/</span>
-              <span data-testid="work-counter">
+              <span aria-hidden="true" className="text-[#FF4D94]">/</span>
+              <span data-testid="work-counter" className="text-[#FF4D94]">
                 {formatEditorialIndex(activeIndex, visibleItems.length)}
               </span>
             </div>
-            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#EDEDED]">
+            <h2 className="mt-3 font-display italic text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-cerulean-rose pr-1">
               Selected Architectures &amp; Concepts
             </h2>
           </div>
@@ -120,8 +120,8 @@ export const WorkShowcase: React.FC = () => {
                   aria-pressed={isSelected}
                   className={`rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#EDEDED] text-black'
-                      : 'border border-[#EDEDED]/18 text-[#9E9E9E] hover:border-[#EDEDED]/50 hover:text-[#EDEDED]'
+                      ? 'bg-gradient-to-r from-[#38BDF8] to-[#FF2E7E] text-white'
+                      : 'border border-[#38BDF8]/28 text-[#CBD5EA] hover:border-[#FF4D94] hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -134,7 +134,7 @@ export const WorkShowcase: React.FC = () => {
         {/* Split Editorial Work Stage: Left Numbered List, Right Live Featured Preview */}
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
           {/* Left: Numbered Index List */}
-          <div className="lg:col-span-5 divide-y divide-[#EDEDED]/12 border-t border-b border-[#EDEDED]/12">
+          <div className="lg:col-span-5 divide-y divide-[#38BDF8]/14 border-t border-b border-[#38BDF8]/18">
             {visibleItems.map((item, idx) => {
               const isCurrent = item.id === activeItem.id;
               return (
@@ -145,24 +145,30 @@ export const WorkShowcase: React.FC = () => {
                   onMouseEnter={() => setSelectedId(item.id)}
                   aria-pressed={isCurrent}
                   className={`w-full flex items-center justify-between gap-4 py-4 px-2 text-left transition-colors cursor-pointer ${
-                    isCurrent ? 'text-[#EDEDED] bg-white/[0.03]' : 'text-[#8A8A8A] hover:text-[#D4D4D4]'
+                    isCurrent
+                      ? 'text-[#EDEDED] bg-gradient-to-r from-[#38BDF8]/12 to-[#FF2E7E]/10'
+                      : 'text-[#8A94A8] hover:text-[#EDEDED]'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-3">
-                      <span className="font-mono-tabular text-xs shrink-0">
+                      <span
+                        className={`font-mono-tabular text-xs shrink-0 ${
+                          isCurrent ? 'text-[#38BDF8]' : 'text-[#8A94A8]'
+                        }`}
+                      >
                         {formatEditorialIndex(idx)}
                       </span>
                       <span className="font-display text-base sm:text-lg font-semibold truncate">
                         {item.title}
                       </span>
                     </div>
-                    <p className="mt-1 pl-7 text-xs text-[#7D7D7D] truncate">{item.subtitle}</p>
+                    <p className="mt-1 pl-7 text-xs text-[#94A3B8] truncate">{item.subtitle}</p>
                   </div>
 
                   <ArrowUpRight
                     className={`h-4 w-4 shrink-0 transition-opacity ${
-                      isCurrent ? 'opacity-100 text-[#EDEDED]' : 'opacity-30'
+                      isCurrent ? 'opacity-100 text-[#FF4D94]' : 'opacity-30'
                     }`}
                   />
                 </button>
@@ -172,8 +178,8 @@ export const WorkShowcase: React.FC = () => {
 
           {/* Right: Featured Preview Card */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-[#EDEDED]/16 bg-[#070707]">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0D0D0D]">
+            <div className="overflow-hidden rounded-2xl border border-[#38BDF8]/25 bg-[#040710]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#060913]">
                 <img
                   src={activeItem.image}
                   alt={activeItem.title}
@@ -182,13 +188,13 @@ export const WorkShowcase: React.FC = () => {
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"
                 />
                 <button
                   type="button"
                   onClick={() => setLightboxItem(activeItem)}
                   aria-label={`Inspect ${activeItem.title}`}
-                  className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-[#EDEDED] px-4 py-2 text-xs font-semibold text-black transition-transform hover:scale-[1.03] cursor-pointer"
+                  className="btn-editorial-primary absolute bottom-4 right-4 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
                   <span>Inspect</span>
@@ -196,16 +202,16 @@ export const WorkShowcase: React.FC = () => {
               </div>
 
               <div className="p-6 sm:p-8">
-                <p className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[#8A8A8A]">
+                <p className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[#38BDF8]">
                   {activeItem.subtitle}
                 </p>
                 <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#EDEDED]">
                   {activeItem.title}
                 </h3>
-                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#A3A3A3]">
+                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#CBD5EA]">
                   {activeItem.summary}
                 </p>
-                <p className="mt-5 pt-4 border-t border-[#EDEDED]/12 font-mono-tabular text-xs text-[#8A8A8A]">
+                <p className="mt-5 pt-4 border-t border-[#FF4D94]/20 font-mono-tabular text-xs text-[#FF4D94]">
                   {activeItem.deliverables.join('  ·  ')}
                 </p>
               </div>
